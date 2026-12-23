@@ -504,8 +504,11 @@ public class MavenModuleSet extends AbstractMavenProject<MavenModuleSet,MavenMod
 
         for (Action a : build.getActions())
             if(a instanceof MavenAggregatedReport)
-                if(added.add(a.getClass()))
-                    collection.add(((MavenAggregatedReport)a).getProjectAction(this));
+                if(added.add(a.getClass())) {
+                    Action projectAction = ((MavenAggregatedReport)a).getProjectAction(this);
+                    if(projectAction!=null)
+                        collection.add(projectAction);
+                }
 
         List<MavenReporter> list = build.projectActionReporters;
         if(list==null)   return;
