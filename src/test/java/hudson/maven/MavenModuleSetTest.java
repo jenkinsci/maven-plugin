@@ -1,10 +1,15 @@
 package hudson.maven;
 
 import hudson.maven.local_repo.PerJobLocalRepositoryLocator;
+import hudson.maven.reporters.MavenAggregatedArtifactRecord;
 import hudson.maven.reporters.MavenFingerprinter;
+import hudson.model.Action;
 import hudson.model.Item;
 import hudson.tasks.Fingerprinter;
 import hudson.tasks.Maven;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.TreeSet;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -117,5 +122,18 @@ class MavenModuleSetTest {
         assertFalse(m.getBlockTriggerWhenBuilding());
     }
 
+    @Issue("https://github.com/jenkinsci/maven-plugin/issues/1774")
+    @Test
+    void transientActionsSkipReportsWithoutProjectAction() throws Exception {
+        MavenModuleSet m = j.createProject(MavenModuleSet.class, "p");
+        MavenModuleSetBuild build = new MavenModuleSetBuild(m);
+        // its getProjectAction always returns null
+        build.addAction(new MavenAggregatedArtifactRecord(build));
+
+        List<Action> actions = new ArrayList<>();
+        m.addTransientActionsFromBuild(build, actions, new HashSet<>());
+
+        assertEquals(List.of(), actions);
+    }
 
 }
